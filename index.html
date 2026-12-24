@@ -1,0 +1,786 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Универсальный тренажёр — запоминание текста</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+
+<style>
+:root {
+  --blue: #1d6090;
+  --blue-dark: #163079;
+  --blue-light: #6da6ca;
+  --blue-medium: #3274a9;
+  --gold: #c69559;
+  --beige: #e9e1da;
+  --red: #b24d3c;
+  --dark: #161f2d;
+  --brown: #67504c;
+  --slate: #435152;
+  --white: #ffffff;
+  --bg: #f5f4f1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  color: var(--dark);
+  background: #f5f4f1;
+}
+
+button, input, textarea {
+  font: inherit;
+}
+
+.container {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.header h1 {
+  margin: 0 0 7px;
+  color: var(--blue-dark);
+  font-size: clamp(27px, 4vw, 36px);
+}
+
+.header p {
+  margin: 0;
+  color: var(--slate);
+  font-size: 16px;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #e1ddd8;
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 13px;
+  box-shadow: 0 5px 18px rgba(22,31,45,.045);
+}
+
+.panel h2 {
+  margin: 0 0 13px;
+  color: var(--blue-dark);
+  font-size: 22px;
+}
+
+.panel h3 {
+  color: var(--brown);
+}
+
+.top-panel {
+  border-top: 5px solid var(--blue);
+  background: #ffffff;
+}
+
+/* Компактная главная страница */
+
+#homeScreen .panel {
+  padding: 17px 20px;
+}
+
+#homeScreen .panel h2 {
+  margin-bottom: 12px;
+}
+
+#homeScreen .header {
+  margin-bottom: 13px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 190px;
+  padding: 14px;
+  resize: vertical;
+  border: 2px solid #d5d9dc;
+  border-radius: 13px;
+  outline: none;
+  background: #fbfbfa;
+  color: var(--dark);
+  line-height: 1.65;
+  font-size: 16px;
+}
+
+textarea:focus {
+  border-color: var(--blue-light);
+  box-shadow: 0 0 0 3px rgba(109,166,202,.15);
+}
+
+input[type="file"] {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 2px dashed var(--blue-light);
+  border-radius: 12px;
+  background: #f8f9f8;
+  color: var(--slate);
+  font-size: 15px;
+}
+
+.small-note {
+  color: var(--slate);
+  font-size: 14px;
+  line-height: 1.4;
+  margin-top: 6px;
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.level-card {
+  padding: 15px;
+  border: 2px solid #e1ddd8;
+  border-radius: 15px;
+  background: #f8f8f7;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.level-card:nth-child(2) {
+  background: #f8f7f5;
+}
+
+.level-card:hover {
+  border-color: var(--blue-light);
+  transform: translateY(-2px);
+}
+
+.level-card.selected {
+  border-color: var(--blue);
+  background: #edf3f7;
+  box-shadow: 0 0 0 2px rgba(29,96,144,.08);
+}
+
+.level-card strong {
+  display: block;
+  color: var(--blue-dark);
+  margin-bottom: 7px;
+  font-size: 17px;
+}
+
+.level-card span {
+  display: block;
+  color: var(--slate);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+  margin-top: 15px;
+}
+
+button {
+  border: none;
+  border-radius: 11px;
+  padding: 12px 19px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: .2s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Градиенты используются только для кнопок */
+
+.primary {
+  color: #fff;
+  background: linear-gradient(120deg, #163079, #1d6090, #6da6ca);
+  box-shadow: 0 4px 13px rgba(29,96,144,.2);
+}
+
+.secondary {
+  color: white;
+  background: linear-gradient(120deg, #163079, #3274a9, #6da6ca);
+  box-shadow: 0 4px 12px rgba(22,48,121,.18);
+}
+
+.light-button {
+  color: var(--blue-dark);
+  background: linear-gradient(120deg, #e9e1da, #ffffff);
+  border: 1px solid #d5d9dc;
+}
+
+.home-button {
+  color: white;
+  background: linear-gradient(120deg, #b24d3c, #c87957, #c69559);
+  box-shadow: 0 4px 12px rgba(178,77,60,.18);
+}
+
+/* Новый раунд — тот же дизайн, что и у кнопки «На главную» */
+
+.new-round {
+  color: white;
+  background: linear-gradient(120deg, #b24d3c, #c87957, #c69559);
+  box-shadow: 0 4px 12px rgba(178,77,60,.18);
+}
+
+.hint-button {
+  color: white;
+  background: linear-gradient(120deg, #163079, #3274a9, #6da6ca);
+  box-shadow: 0 4px 12px rgba(36,78,112,.18);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.status {
+  color: var(--slate);
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #e9e1da;
+  margin: 12px 0 20px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--blue);
+  transition: width .25s;
+  border-radius: 20px;
+}
+
+.exercise-card {
+  padding: 22px;
+  border: 1px solid #e1ddd8;
+  border-radius: 16px;
+  background: #faf9f7;
+}
+
+.exercise-title {
+  color: var(--red);
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.sentence {
+  font-size: 19px;
+  line-height: 1.85;
+  color: var(--dark);
+}
+
+.gap {
+  display: inline-block;
+  min-width: 85px;
+  padding: 2px 9px;
+  margin: 2px 1px;
+  border-bottom: 3px solid var(--red);
+  border-radius: 5px 5px 0 0;
+  background: #e9e1da;
+  color: var(--red);
+  text-align: center;
+  font-weight: 700;
+}
+
+.gap.revealed {
+  background: #e8f0f5;
+  border-bottom: 3px solid var(--blue);
+  color: var(--blue-dark);
+}
+
+.navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.counter {
+  color: var(--slate);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.complete {
+  text-align: center;
+  padding: 35px 20px;
+}
+
+.complete h2 {
+  color: var(--blue-dark);
+  font-size: 27px;
+}
+
+.complete p {
+  color: var(--slate);
+  line-height: 1.6;
+}
+
+.motivation {
+  margin: 25px 0 20px;
+  padding: 20px;
+  border-radius: 15px;
+  background: #edf3f7;
+  border: 1px solid #d5e1e8;
+  color: var(--blue-dark);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.complete .button-row {
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.complete .new-round {
+  min-width: 190px;
+  padding: 15px 25px;
+  font-size: 16px;
+}
+
+.footer-note {
+  text-align: center;
+  color: #788493;
+  font-size: 12px;
+  padding: 5px;
+}
+
+@media (max-width: 650px) {
+  body { padding: 12px; }
+  .panel { padding: 17px; }
+  #homeScreen .panel { padding: 15px; }
+  .levels { grid-template-columns: 1fr; }
+  .navigation { flex-wrap: wrap; }
+  .sentence { font-size: 17px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <header class="header">
+    <h1>Универсальный тренажёр</h1>
+    <p>Запоминайте текст через активное вспоминание</p>
+  </header>
+
+  <!-- ГЛАВНАЯ СТРАНИЦА -->
+  <section id="homeScreen">
+
+    <div class="panel top-panel">
+      <h2>Создать тренажёр</h2>
+
+      <div class="levels">
+        <div class="level-card selected" id="level1Card" onclick="selectLevel(1)">
+          <strong>Уровень 1. Отдельные слова</strong>
+          <span>Из текста случайным образом убираются отдельные слова. Ваша задача — вспомнить пропущенное.</span>
+        </div>
+
+        <div class="level-card" id="level2Card" onclick="selectLevel(2)">
+          <strong>Уровень 2. Словосочетания</strong>
+          <span>Из текста случайным образом убираются отдельные словосочетания. Нужно восстановить смысл и точные формулировки.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Ваш учебный текст</h2>
+
+      <textarea id="sourceText" placeholder="Вставьте сюда текст, который хотите запомнить. Тренажёр автоматически разделит его на предложения и создаст случайные пропуски..."></textarea>
+
+      <div style="margin-top:12px">
+        <label for="fileInput"><strong>Или загрузите файл TXT или DOCX:</strong></label>
+        <input
+          type="file"
+          id="fileInput"
+          accept=".txt,.docx,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          onchange="loadFile(event)"
+        >
+        <div class="small-note">
+          Поддерживаются файлы TXT и DOCX (Microsoft Word).
+          После загрузки текст появится в поле выше. Его можно отредактировать перед созданием тренажёра.
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button class="primary" onclick="createTrainer()">Создать тренажёр</button>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Текст обрабатывается в вашем браузере. Для чтения DOCX требуется подключение к интернету.
+    </div>
+
+  </section>
+
+  <!-- ЭКРАН ТРЕНИРОВКИ -->
+  <section id="trainingScreen" class="hidden">
+
+    <div class="panel">
+      <div class="button-row" style="margin-top:0; justify-content:space-between">
+        <button class="home-button" onclick="goHome()">← На главную</button>
+        <button class="new-round" onclick="newRound()">Новый раунд ↻</button>
+      </div>
+
+      <h2 id="trainingHeading" style="margin-top:22px">Тренировка</h2>
+
+      <div class="status" id="levelStatus"></div>
+      <div class="status" id="roundStatus"></div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="exercise-card">
+        <div class="exercise-title" id="sentenceTitle">Вспомните пропущенные фрагменты</div>
+
+        <div class="sentence" id="sentenceText"></div>
+
+        <div class="button-row">
+          <button class="hint-button" id="hintButton" onclick="toggleHint()">
+            Открыть подсказку
+          </button>
+        </div>
+      </div>
+
+      <div class="navigation">
+        <button class="light-button" id="prevButton" onclick="previousSentence()">← Назад</button>
+        <div class="counter" id="sentenceCounter"></div>
+        <button class="secondary" id="nextButton" onclick="nextSentence()">Далее →</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ЭКРАН ЗАВЕРШЕНИЯ -->
+  <section id="completeScreen" class="hidden">
+    <div class="panel complete">
+      <h2>Раунд завершён!</h2>
+
+      <div class="motivation">
+        Отлично. Это хорошая работа!
+      </div>
+
+      <p>Вы прошли все предложения этого раунда.</p>
+      <p>Для закрепления материала можно повторить текст с новой комбинацией пропусков.</p>
+
+      <div class="button-row">
+        <button class="new-round" onclick="newRound()">Новый раунд ↻</button>
+      </div>
+
+      <div class="button-row">
+        <button class="home-button" onclick="goHome()">На главную</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+let selectedLevel = 1;
+let sentences = [];
+let roundData = [];
+let currentIndex = 0;
+let roundNumber = 0;
+let hintVisible = false;
+
+/* ВЫБОР УРОВНЯ */
+function selectLevel(level) {
+  selectedLevel = level;
+
+  document.getElementById("level1Card").classList.toggle("selected", level === 1);
+  document.getElementById("level2Card").classList.toggle("selected", level === 2);
+}
+
+/* ЗАГРУЗКА TXT И DOCX */
+async function loadFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const extension = file.name.split(".").pop().toLowerCase();
+  const textarea = document.getElementById("sourceText");
+
+  try {
+    if (extension === "txt") {
+      const text = await file.text();
+      textarea.value = text;
+    } else if (extension === "docx") {
+      if (!window.mammoth) {
+        alert("Не удалось загрузить библиотеку для чтения DOCX. Проверьте подключение к интернету и обновите страницу.");
+        return;
+      }
+
+      const arrayBuffer = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({ arrayBuffer });
+      textarea.value = result.value.trim();
+
+      if (!textarea.value) {
+        alert("В документе не найден текст.");
+      }
+    } else {
+      alert("Пожалуйста, выберите файл в формате TXT или DOCX.");
+      return;
+    }
+
+    textarea.scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (error) {
+    console.error(error);
+    alert("Не удалось прочитать файл. Проверьте формат документа.");
+  }
+
+  event.target.value = "";
+}
+
+/* РАЗДЕЛЕНИЕ ТЕКСТА НА ПРЕДЛОЖЕНИЯ */
+function splitSentences(text) {
+  const normalized = text
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .replace(/[ \t]+/g, " ")
+    .trim();
+
+  if (!normalized) return [];
+
+  const matches = normalized.match(/[^.!?…]+(?:[.!?…]+["»”')\]]*|$)/g);
+
+  return (matches || [])
+    .map(item => item.trim())
+    .filter(item => item.length > 0);
+}
+
+/* ПОЛУЧЕНИЕ СЛОВ */
+function wordsIn(text) {
+  return text.match(/\S+/g) || [];
+}
+
+/* СОЗДАНИЕ СЛУЧАЙНЫХ ПРОПУСКОВ */
+function makeMasks(sentence, level) {
+  const words = wordsIn(sentence);
+
+  if (level === 1) {
+    // Уровень 1: ровно одно случайное слово в предложении
+    if (words.length < 1) return [];
+
+    const start = Math.floor(Math.random() * words.length);
+
+    return [{ start, length: 1 }];
+  }
+
+  // Уровень 2: ровно два соседних слова в случайной позиции
+  if (words.length < 2) return [];
+
+  const start = Math.floor(Math.random() * (words.length - 1));
+
+  return [{ start, length: 2 }];
+}
+
+/* ПОДГОТОВКА РАУНДА */
+function prepareRound() {
+  roundData = sentences.map(sentence => ({
+    original: sentence,
+    masks: makeMasks(sentence, selectedLevel)
+  }));
+}
+
+/* СОЗДАНИЕ ТРЕНАЖЁРА */
+function createTrainer() {
+  const text = document.getElementById("sourceText").value.trim();
+
+  if (!text) {
+    alert("Сначала вставьте текст или загрузите файл TXT/DOCX.");
+    return;
+  }
+
+  sentences = splitSentences(text);
+
+  if (!sentences.length) {
+    alert("Не удалось найти предложения в тексте.");
+    return;
+  }
+
+  roundNumber = 0;
+  startRound();
+
+  document.getElementById("homeScreen").classList.add("hidden");
+  document.getElementById("trainingScreen").classList.remove("hidden");
+  document.getElementById("completeScreen").classList.add("hidden");
+}
+
+/* НАЧАЛО НОВОГО РАУНДА */
+function startRound() {
+  roundNumber++;
+  currentIndex = 0;
+  hintVisible = false;
+
+  prepareRound();
+  render();
+}
+
+/* НОВЫЙ РАУНД */
+function newRound() {
+  document.getElementById("completeScreen").classList.add("hidden");
+  document.getElementById("trainingScreen").classList.remove("hidden");
+
+  startRound();
+}
+
+/* ОТОБРАЖЕНИЕ ПРОПУСКОВ */
+function renderMasked(item) {
+  const words = wordsIn(item.original);
+  let result = "";
+  let index = 0;
+
+  if (!item.masks.length) {
+    return escapeHTML(item.original);
+  }
+
+  item.masks.forEach(mask => {
+    while (index < mask.start) {
+      result += escapeHTML(words[index]) + " ";
+      index++;
+    }
+
+    const hiddenWords = words
+      .slice(mask.start, mask.start + mask.length)
+      .join(" ");
+
+    const label = mask.length === 1 ? "____" : "________";
+
+    result += `<span class="gap ${hintVisible ? "revealed" : ""}">${
+      hintVisible ? escapeHTML(hiddenWords) : label
+    }</span> `;
+
+    index += mask.length;
+  });
+
+  while (index < words.length) {
+    result += escapeHTML(words[index]) + " ";
+    index++;
+  }
+
+  return result.trim();
+}
+
+/* ЗАЩИТА ТЕКСТА ОТ HTML-ИНТЕРПРЕТАЦИИ */
+function escapeHTML(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+/* ОТКРЫТЬ / СКРЫТЬ ПОДСКАЗКУ */
+function toggleHint() {
+  hintVisible = !hintVisible;
+
+  const button = document.getElementById("hintButton");
+
+  button.textContent = hintVisible
+    ? "Скрыть подсказку"
+    : "Открыть подсказку";
+
+  document.getElementById("sentenceText").innerHTML =
+    renderMasked(roundData[currentIndex]);
+}
+
+/* ОТРИСОВКА */
+function render() {
+  const item = roundData[currentIndex];
+
+  if (!item) return;
+
+  hintVisible = false;
+
+  document.getElementById("levelStatus").textContent =
+    selectedLevel === 1
+      ? "Уровень 1 — отдельные слова"
+      : "Уровень 2 — словосочетания";
+
+  document.getElementById("roundStatus").textContent =
+    "Раунд № " + roundNumber;
+
+  document.getElementById("sentenceTitle").textContent =
+    "Предложение " + (currentIndex + 1);
+
+  document.getElementById("sentenceText").innerHTML =
+    renderMasked(item);
+
+  document.getElementById("hintButton").textContent =
+    "Открыть подсказку";
+
+  document.getElementById("sentenceCounter").textContent =
+    (currentIndex + 1) + " / " + roundData.length;
+
+  document.getElementById("prevButton").disabled =
+    currentIndex === 0;
+
+  document.getElementById("nextButton").textContent =
+    currentIndex === roundData.length - 1
+      ? "Завершить ✓"
+      : "Далее →";
+
+  document.getElementById("progressFill").style.width =
+    ((currentIndex + 1) / roundData.length * 100) + "%";
+}
+
+/* НАЗАД */
+function previousSentence() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    render();
+  }
+}
+
+/* ВПЕРЁД */
+function nextSentence() {
+  if (currentIndex < roundData.length - 1) {
+    currentIndex++;
+    render();
+  } else {
+    document.getElementById("trainingScreen").classList.add("hidden");
+    document.getElementById("completeScreen").classList.remove("hidden");
+  }
+}
+
+/* НА ГЛАВНУЮ */
+function goHome() {
+  document.getElementById("trainingScreen").classList.add("hidden");
+  document.getElementById("completeScreen").classList.add("hidden");
+  document.getElementById("homeScreen").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
